@@ -19,7 +19,13 @@
         {
             "source": "./",
             "target": "./",
-            "include": ["SqlProject1.sqlproj", "global.json", "README.md"]
+            "include": ["SqlProject1.sqlproj", "README.md"]
+        },
+        {
+            "source": "./",
+            "target": "./",
+            "include": ["global.json"],
+            "condition": "(use-global-json)"
         },
         {
             "source": "./",
@@ -29,6 +35,12 @@
         }
     ],
     "symbols": {
+        "use-global-json": {
+            "type": "parameter",
+            "description": "Pins the Microsoft.Build.Sql version in a new global.json instead of the project; existing global.json files are not merged",
+            "datatype": "bool",
+            "defaultValue": "false"
+        },
         "gitignore": {
             "type": "parameter",
             "description": "Adds a gitignore file to the project",

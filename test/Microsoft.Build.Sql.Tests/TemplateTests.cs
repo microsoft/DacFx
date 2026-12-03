@@ -85,30 +85,73 @@ namespace Microsoft.Build.Sql.Tests
             FileAssert.Exists(Path.Combine(this.WorkingDirectory, "VerifySqlprojTemplate.sqlproj"));
         }
 
-        [TestCase("sqlproj")]
-        [TestCase("mssqlproj")]
-        [Description("Verifies database project template with custom name")]
-        public void VerifySqlprojTemplateWithCustomName(string shortName)
+        [TestCase("sqlproj", false)]
+        [TestCase("mssqlproj", false)]
+        [TestCase("sqlproj", true)]
+        [TestCase("mssqlproj", true)]
+        [Description("Verifies SDK version placement for both SQL project aliases and version modes")]
+        public void VerifySqlprojTemplateWithCustomName(string shortName, bool useGlobalJson)
         {
             string stdOutput, stdError;
-            int exitCode = this.RunGenericDotnetCommand($"new {shortName} --name ThisTestProject", out stdOutput, out stdError);
+            string options = useGlobalJson ? " --use-global-json" : "";
+            int exitCode = this.RunGenericDotnetCommand($"new {shortName} --name ThisTestProject{options}", out stdOutput, out stdError);
             Assert.AreEqual(0, exitCode, $"dotnet new {shortName} failed with error " + stdError);
             Assert.AreEqual(string.Empty, stdError);
 
             string projectFilePath = Path.Combine(this.WorkingDirectory, "ThisTestProject", "ThisTestProject.sqlproj");
             FileAssert.Exists(projectFilePath);
             var doc = XDocument.Load(projectFilePath);
-            Assert.AreEqual("Microsoft.Build.Sql", doc.Root!.Attribute("Sdk")?.Value,
-                "Both short names must create a Microsoft.Build.Sql project.");
-            Assert.IsNull(doc.Root.Element("Sdk"), "The SDK must be specified on the Project element.");
-
+            Assert.IsNull(doc.Root!.Element("Sdk"), "The SDK must be specified on the Project element.");
             string globalJsonPath = Path.Combine(Path.GetDirectoryName(projectFilePath)!, "global.json");
-            FileAssert.Exists(globalJsonPath);
-            using var globalJson = JsonDocument.Parse(File.ReadAllText(globalJsonPath));
             using var packageReader = new PackageArchiveReader(GetLocalTemplatePackagePath());
-            Assert.AreEqual(packageReader.GetIdentity().Version.ToNormalizedString(),
-                globalJson.RootElement.GetProperty("msbuild-sdks").GetProperty("Microsoft.Build.Sql").GetString(),
-                "global.json must contain the SDK version stamped into the template package.");
+            string expectedVersion = packageReader.GetIdentity().Version.ToNormalizedString();
+            if (useGlobalJson)
+            {
+                Assert.AreEqual("Microsoft.Build.Sql", doc.Root!.Attribute("Sdk")?.Value);
+                FileAssert.Exists(globalJsonPath);
+                using var globalJson = JsonDocument.Parse(File.ReadAllText(globalJsonPath));
+                Assert.AreEqual(expectedVersion,
+                    globalJson.RootElement.GetProperty("msbuild-sdks").GetProperty("Microsoft.Build.Sql").GetString(),
+                    "global.json must contain the SDK version stamped into the template package.");
+            }
+            else
+            {
+                Assert.AreEqual($"Microsoft.Build.Sql/{expectedVersion}", doc.Root.Attribute("Sdk")?.Value,
+                    "The project must contain the SDK version stamped into the template package.");
+                FileAssert.DoesNotExist(globalJsonPath);
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        [Description("Verifies existing global.json settings are preserved")]
+        public void VerifySqlprojTemplateWithExistingGlobalJson(bool useGlobalJson)
+        {
+            string outputDirectory = Path.Combine(this.WorkingDirectory, "ThisTestProject");
+            Directory.CreateDirectory(outputDirectory);
+            string globalJsonPath = Path.Combine(outputDirectory, "global.json");
+            const string existingSettings = "{\"sdk\":{\"version\":\"8.0.100\"},\"msbuild-sdks\":{\"Other.Sdk\":\"1.2.3\"}}";
+            File.WriteAllText(globalJsonPath, existingSettings);
+
+            string options = useGlobalJson ? " --use-global-json" : "";
+            int exitCode = this.RunGenericDotnetCommand(
+                $"new mssqlproj --name ThisTestProject --output ThisTestProject{options}", out string stdOutput, out string stdError);
+
+            Assert.AreEqual(existingSettings, File.ReadAllText(globalJsonPath),
+                "The template must not overwrite or merge an existing global.json.");
+            string projectFilePath = Path.Combine(outputDirectory, "ThisTestProject.sqlproj");
+            if (useGlobalJson)
+            {
+                Assert.AreNotEqual(0, exitCode, "Conflicting global.json content must require explicit overwrite.");
+                StringAssert.Contains("global.json", stdOutput + stdError);
+                FileAssert.DoesNotExist(projectFilePath);
+            }
+            else
+            {
+                Assert.AreEqual(0, exitCode, "dotnet new mssqlproj failed with error " + stdError);
+                Assert.AreEqual(string.Empty, stdError);
+                FileAssert.Exists(projectFilePath);
+            }
         }
 
         [Test]

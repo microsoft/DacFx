@@ -20,7 +20,7 @@ The SQL project template also supports the existing `sqlproj` short name. Prefer
 
 ### SQL project
 
-By default, the template pins the Microsoft.Build.Sql version in the `.sqlproj` file and does not create a `global.json`.
+By default, the template pins the Microsoft.Build.Sql version in the `.sqlproj` file using `<Project Sdk="Microsoft.Build.Sql/<version>">` and does not create a `global.json`.
 
 Creating a new project "AdventureWorks" (`-n` or `--name`):
 
@@ -37,6 +37,8 @@ dotnet new mssqlproj -n "AdventureWorks" --use-global-json
 This creates a `.sqlproj` using `<Project Sdk="Microsoft.Build.Sql">` and a sibling `global.json` with the version under `msbuild-sdks`. It does not merge entries into existing files or search parent directories for a `global.json`. If a different `global.json` already exists at the output path, `dotnet new` refuses to overwrite it unless `--force` is specified; do not use `--force` to merge settings.
 
 For an existing repository or solution, merge the generated `msbuild-sdks` entry into its root `global.json` and remove the generated project-level file. This preserves existing .NET SDK settings and makes the SQL build SDK version available when building the solution.
+
+SDK versions are managed separately from NuGet Central Package Management: use `global.json` for a shared SQL build SDK version, not `Directory.Packages.props`.
 
 Displaying help information for the SQL project template (`-h`):
 

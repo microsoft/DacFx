@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build">
-  <Sdk Name="Microsoft.Build.Sql" Version="###ASSEMBLY_VERSION###" />
+<!--#if (use-global-json) -->
+<Project Sdk="Microsoft.Build.Sql">
+<!--#else -->
+<Project Sdk="Microsoft.Build.Sql/###ASSEMBLY_VERSION###">
+<!--#endif -->
   <PropertyGroup>
     <Name>SqlProject1</Name>
     <DSP>Microsoft.Data.Tools.Schema.Sql.{TargetPlatform}DatabaseSchemaProvider</DSP>

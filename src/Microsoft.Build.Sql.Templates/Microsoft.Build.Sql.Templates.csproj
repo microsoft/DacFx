@@ -40,9 +40,14 @@
       <TemplateFiles Include="sqlproject/**" />
     </ItemGroup>
     <Copy SourceFiles="@(TemplateFiles)" DestinationFiles="$(SqlProjTemplateIntermediateOutputPath)/%(RecursiveDir)%(Filename)%(Extension)" />
-    <ReplaceFileText 
+    <ReplaceFileText
       InputFilename="$(SqlProjTemplateIntermediateOutputPath)/SqlProject1.sqlproj"
-      OutputFilename="$(SqlProjTemplateIntermediateOutputPath)/SqlProject1.sqlproj" 
+      OutputFilename="$(SqlProjTemplateIntermediateOutputPath)/SqlProject1.sqlproj"
+      MatchExpression="###ASSEMBLY_VERSION###"
+      ReplacementText="$(PackageVersion)" />
+    <ReplaceFileText 
+      InputFilename="$(SqlProjTemplateIntermediateOutputPath)/global.json"
+      OutputFilename="$(SqlProjTemplateIntermediateOutputPath)/global.json"
       MatchExpression="###ASSEMBLY_VERSION###"
       ReplacementText="$(PackageVersion)" />
     <ItemGroup>

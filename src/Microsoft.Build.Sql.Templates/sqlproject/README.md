@@ -2,6 +2,12 @@
 
 ## Build
 
+By default, the Microsoft.Build.Sql version is pinned in the `<Project>` element's `Sdk` attribute as `Microsoft.Build.Sql/<version>`; update the version after `/` to change the SQL build SDK version.
+
+If you created this project with `--use-global-json`, it instead uses `<Project Sdk="Microsoft.Build.Sql">` and pins the version in the generated `global.json` under `msbuild-sdks`. Update that entry to change the SQL build SDK version.
+
+The template does not merge existing `global.json` files. For an existing repository or solution, merge the `msbuild-sdks` entry into its root `global.json` and remove the generated project-level file. This preserves existing .NET SDK settings and makes the SQL build SDK version available when building the solution.
+
 To build the project, run the following command:
 
 ```bash

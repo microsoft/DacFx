@@ -53,11 +53,13 @@ Install the Microsoft.Build.Sql.Templates NuGet package to get started with a ne
 dotnet new install Microsoft.Build.Sql.Templates
 ```
 
-Create a new SQL project using the `sqlproj` [template](src/Microsoft.Build.Sql.Templates/).
+Create a new SQL project using the `mssqlproj` [template](src/Microsoft.Build.Sql.Templates/). The existing `sqlproj` alias is also supported; `mssqlproj` avoids ambiguity with other installed SQL project templates.
 
 ```bash
-dotnet new sqlproj -n ProductsTutorial
+dotnet new mssqlproj -n ProductsTutorial
 ```
+
+By default, the SQL build SDK version is pinned in the project's `Sdk` attribute. To generate a `global.json` version mapping instead, use `--use-global-json`; see the [template documentation](src/Microsoft.Build.Sql.Templates/#sql-project) for existing repository and solution guidance.
 
 Add a new table `dbo.Product` in a *.sql* file alongside the project file.
 
